@@ -40,3 +40,14 @@ body:has(.hero)>header nav a:last-child{border:1px solid currentColor;padding:.4
 @media(max-width:800px){body:has(.hero)>header{flex-wrap:wrap;gap:.65rem}body:has(.hero)>header nav{width:100%;padding:.35rem 0 .5rem;gap:1rem}body:has(.hero)>header nav a{flex-shrink:0;min-height:44px;display:flex;align-items:center}.hero{min-height:clamp(520px,75svh,760px)}.hero-copy{padding:2rem 6%}.hero h1{font-size:clamp(3rem,10vw,5rem)}.hero:after{background:linear-gradient(90deg,#251019ed,#35152299)}}
 @media(max-width:480px){.hero .cta{display:flex;width:100%;margin-left:0}.hero-copy{max-width:100%}.hero .cta.secondary{margin-top:.75rem}.collections .grid{gap:1.5rem .9rem}}
 @media(prefers-reduced-motion:reduce){.hero .cta{transition:none}}
+
+/* Progressive motion: native scrolling, no hidden content or runtime dependency. */
+.bridal-track,.reel-track{perspective:1100px;overscroll-behavior-inline:contain}
+.bridal-track{padding-inline:max(1rem,34%);scroll-padding-inline:1rem}
+.bridal-track article,.reel-track article{transform:rotateY(var(--arc-angle,0deg)) scale(var(--arc-scale,1));transform-origin:center;transition:transform .2s ease,opacity .2s ease;opacity:.85}
+.bridal-track article.is-current,.reel-track article.is-current,.bridal-track article:focus-within,.reel-track article:focus-within{transform:none;opacity:1}
+.fan-card.is-tilting{transform:perspective(850px) translateY(-10px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .08s linear;z-index:3}
+.editorial-arrived{animation:vwd-editorial-arrival .65s ease-out both}
+@keyframes vwd-editorial-arrival{from{opacity:.72;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(max-width:600px){.bridal-track{padding-inline:12.5%}.bridal-track article,.reel-track article{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.editorial-arrived{animation:none}.bridal-track article,.reel-track article,.fan-card.is-tilting{transform:none;transition:none;opacity:1}}
