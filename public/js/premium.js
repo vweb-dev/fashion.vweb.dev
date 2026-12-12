@@ -2,11 +2,16 @@
 const motion=matchMedia('(prefers-reduced-motion: no-preference)');
 for(const track of document.querySelectorAll('.reel-track,.bridal-track')){
  const cards=[...track.querySelectorAll('article')];if(!cards.length)continue;
- let frame=0;
- const update=()=>{frame=0;const bounds=track.getBoundingClientRect(),center=(bounds.left+bounds.right)/2;let best=null,distance=Infinity;
- for(const card of cards){const r=card.getBoundingClientRect(),delta=(r.left+r.right)/2-center,d=Math.abs(delta);if(d<distance){distance=d;best=card}card.style.setProperty('--arc-angle',Math.max(-24,Math.min(24,-delta/18))+'deg');card.style.setProperty('--arc-scale',String(Math.max(.88,1-d/1800)));}
+ let frame=0,visible=!('IntersectionObserver' in window);
+ const desktop=matchMedia('(min-width: 601px)');
+ const update=()=>{frame=0;if(!visible||!motion.matches||!desktop.matches||document.hidden)return;const bounds=track.getBoundingClientRect(),center=(bounds.left+bounds.right)/2;let best=null,distance=Infinity;
+ const geometry=cards.map(card=>({card,delta:bounds.left+card.offsetLeft-track.scrollLeft+card.offsetWidth/2-center}));
+ for(const {card,delta} of geometry){const d=Math.abs(delta);if(d<distance){distance=d;best=card}card.style.setProperty('--arc-angle',Math.max(-24,Math.min(24,-delta/18))+'deg');card.style.setProperty('--arc-scale',String(Math.max(.88,1-d/1800)));}
  for(const card of cards)card.classList.toggle('is-current',card===best);};
- const schedule=()=>{if(!frame)frame=requestAnimationFrame(update)};
+ const schedule=()=>{if(!frame&&visible&&motion.matches&&desktop.matches&&!document.hidden)frame=requestAnimationFrame(update)};
+ const reset=()=>{if(frame)cancelAnimationFrame(frame);frame=0;for(const card of cards){card.style.removeProperty('--arc-angle');card.style.removeProperty('--arc-scale');card.classList.remove('is-current')}schedule()};
+ motion.addEventListener('change',reset);desktop.addEventListener('change',reset);document.addEventListener('visibilitychange',schedule);
+ if('IntersectionObserver' in window){const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;if(!visible&&frame){cancelAnimationFrame(frame);frame=0}schedule()});observer.observe(track)}
  track.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule,{passive:true});schedule();
 }
 document.addEventListener('play',e=>{if(e.target instanceof HTMLVideoElement)for(const video of document.querySelectorAll('main video'))if(video!==e.target)video.pause()},true);
