@@ -8,6 +8,11 @@ class ContentController {
 public function index(){return view('admin.content',['settings'=>StoreSetting::values(),'collections'=>Collection::orderBy('name')->get()]);}
 public function save(Request $r){
 $d=$r->validate(['hero_title'=>'required|string|max:120','hero_description'=>'required|string|max:500','seo_title'=>'required|string|max:120','seo_description'=>'required|string|max:320','contact_email'=>'nullable|email|max:190','whatsapp'=>'nullable|regex:/^[1-9][0-9]{7,14}$/','hero_image'=>'nullable|image|mimes:jpeg,png,webp|max:4096']);
+if($r->has('commercial_rules_present')){
+ $rules=$r->validate(['look_discount_percent'=>'required|integer|min:0|max:30','look_discount_min_products'=>'required|integer|min:2|max:8','look_discount_min_minor'=>'required|integer|min:0|max:100000000']);
+ foreach($rules as $key=>$value)$d[$key]=(string)$value;
+ $d['look_discount_enabled']=$r->boolean('look_discount_enabled')?'1':'0';
+}
 $mobile=$r->validate(['hero_mobile_image'=>'nullable|image|mimes:jpeg,png,webp|max:4096','hero_image_alt'=>'nullable|string|max:255']);
 if($r->hasFile('hero_mobile_image')){$path=$r->file('hero_mobile_image')->store('fashion','public');abort_unless($path,500);$d['hero_mobile_image']=$path;}
 $d['hero_image_alt']=$mobile['hero_image_alt']??'';

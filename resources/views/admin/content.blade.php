@@ -35,5 +35,12 @@
 @endforeach
 </select></label>
 @endforeach
+</section><section><h2>Commercial rules</h2>
+<input type="hidden" name="commercial_rules_present" value="1">
+<p>Applies to all eligible cart items, not curated bundles. Existing orders are unchanged.</p>
+<label class="toggle"><input type="checkbox" name="look_discount_enabled" value="1" @checked(old('look_discount_enabled',$settings['look_discount_enabled']??'0')==='1')> Enable multi-product discount</label>
+<label>Discount percent (0–30)<input type="number" name="look_discount_percent" min="0" max="30" required value="{{ old('look_discount_percent',$settings['look_discount_percent']??0) }}"></label>
+<label>Minimum distinct products (2–8)<input type="number" name="look_discount_min_products" min="2" max="8" required value="{{ old('look_discount_min_products',$settings['look_discount_min_products']??2) }}"></label>
+<label>Minimum subtotal in minor units (100 = PKR 1)<input type="number" name="look_discount_min_minor" min="0" max="100000000" required value="{{ old('look_discount_min_minor',$settings['look_discount_min_minor']??0) }}"></label>
 </section><section><h2>Search & contact</h2><label>SEO title<input name="seo_title" maxlength="120" required value="{{ old('seo_title',$settings['seo_title']??'VWD Fashion') }}"></label><label>SEO description<textarea name="seo_description" maxlength="320" required>{{ old('seo_description',$settings['seo_description']??'A concept luxury textile collection.') }}</textarea></label><label>Contact email<input type="email" name="contact_email" value="{{ old('contact_email',$settings['contact_email']??'') }}"></label><label>WhatsApp (international digits only)<input name="whatsapp" value="{{ old('whatsapp',$settings['whatsapp']??'') }}"></label></section><button>Save settings</button></form>
 @endsection
