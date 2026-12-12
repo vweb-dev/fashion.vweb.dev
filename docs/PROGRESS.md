@@ -1,2 +1,2 @@
-# Milestone 13
-Previous SEO CI run 48944687344 passed. Added full-bleed hero, dual CTA, luxury typography and arch styling, dynamic published collection images and catalog links, CSS hanger rack, centered reel emphasis and single-video playback. No actual fashion photographs or 3D models supplied. New CI and browser visual QA pending.
+# Milestone 14
+Previous visual CI run 48944901247 passed. Added responsive admin sidebar, active navigation, dashboard shortcuts, grouped visual CMS, hero preview and validated theme colors applied to selected storefront elements. New CI pending. Full design token coverage, section ordering, typography settings and browser QA remain pending.

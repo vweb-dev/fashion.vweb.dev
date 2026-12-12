@@ -9,7 +9,17 @@ if (file_exists(public_path('build/manifest.json'))) {
 @if(!empty($settings['hero_image']))
 <meta property="og:image" content="{{ asset('storage/'.$settings['hero_image']) }}">
 @endif
-<link rel="stylesheet" href="{{ asset('css/premium.css') }}"><script defer src="{{ asset('js/premium.js') }}"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/">VWD <span>FASHION</span></a><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#looks">Looks</a><a href="#rack">Rack</a><a href="#atelier">Atelier</a><a href="{{ route('shop.index') }}">Shop</a><a href="{{ route('cart.index') }}">Bag</a></nav></header><main id="main"><section class="hero"><div class="hero-copy"><p class="eyebrow">The textile atelier · Concept edition</p><h1>{{ $settings['hero_title']??'The art of draping.' }}</h1><p>{{ $settings['hero_description']??'Timeless silhouettes. Rich textures. A new expression of heritage.' }}</p><a class="cta" href="#collections">Explore collections <span aria-hidden="true">↗</span></a><a class="cta secondary" href="{{ route('shop.index') }}">Browse the rack</a></div>
+<link rel="stylesheet" href="{{ asset('css/premium.css') }}"><script defer src="{{ asset('js/premium.js') }}"></script><style>
+@php
+$palette=['theme_wine'=>['--wine','#431b29'],'theme_gold'=>['--gold','#b68a48'],'theme_paper'=>['--paper','#f8f3e9']];
+@endphp
+:root{
+@foreach($palette as $key=>[$var,$fallback])
+{{ $var }}:{{ preg_match('/^#[0-9a-fA-F]{6}$/',$settings[$key]??'')?$settings[$key]:$fallback }};
+@endforeach
+}
+body{background:var(--paper)}.lookbook,.brand-strip{background:var(--wine)}.collections .arch,.look-stage{border-color:var(--gold)}
+</style></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/">VWD <span>FASHION</span></a><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#looks">Looks</a><a href="#rack">Rack</a><a href="#atelier">Atelier</a><a href="{{ route('shop.index') }}">Shop</a><a href="{{ route('cart.index') }}">Bag</a></nav></header><main id="main"><section class="hero"><div class="hero-copy"><p class="eyebrow">The textile atelier · Concept edition</p><h1>{{ $settings['hero_title']??'The art of draping.' }}</h1><p>{{ $settings['hero_description']??'Timeless silhouettes. Rich textures. A new expression of heritage.' }}</p><a class="cta" href="#collections">Explore collections <span aria-hidden="true">↗</span></a><a class="cta secondary" href="{{ route('shop.index') }}">Browse the rack</a></div>
 @if(!empty($settings['hero_image']))<img class="hero-image" src="{{ asset('storage/'.$settings['hero_image']) }}" alt="" fetchpriority="high">
 @else
 <div class="silk" aria-hidden="true"></div>

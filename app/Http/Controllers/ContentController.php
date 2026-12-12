@@ -8,6 +8,7 @@ class ContentController {
 public function index(){return view('admin.content',['settings'=>StoreSetting::values()]);}
 public function save(Request $r){
 $d=$r->validate(['hero_title'=>'required|string|max:120','hero_description'=>'required|string|max:500','seo_title'=>'required|string|max:120','seo_description'=>'required|string|max:320','contact_email'=>'nullable|email|max:190','whatsapp'=>'nullable|regex:/^[1-9][0-9]{7,14}$/','hero_image'=>'nullable|image|mimes:jpeg,png,webp|max:4096']);
+foreach(['theme_wine','theme_gold','theme_paper'] as $key){$color=$r->validate([$key=>'nullable|regex:/^#[0-9a-fA-F]{6}$/']);if(!empty($color[$key]))$d[$key]=$color[$key];}
 if($r->hasFile('hero_image'))$d['hero_image']=$r->file('hero_image')->store('fashion','public');else unset($d['hero_image']);
 foreach(['looks','rack','editorial'] as $section)$d['show_'.$section]=$r->boolean('show_'.$section)?'1':'0';
 DB::transaction(function()use($d){foreach($d as $key=>$value)StoreSetting::updateOrCreate(['key'=>$key],['value'=>$value]);});return back()->with('saved','Settings saved.');

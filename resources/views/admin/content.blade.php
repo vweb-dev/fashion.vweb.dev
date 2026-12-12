@@ -1,9 +1,21 @@
 @extends('layouts.admin')
 @section('content')
-<h1>Storefront settings</h1>@if(session('saved'))<p role="status">{{ session('saved') }}</p>@endif
-<form method="post" enctype="multipart/form-data" action="{{ route('admin.content.save') }}">@csrf
-@foreach(['hero_title'=>'Hero title','hero_description'=>'Hero description','seo_title'=>'SEO title','seo_description'=>'SEO description','contact_email'=>'Contact email','whatsapp'=>'WhatsApp (international digits only)'] as $key=>$label)<label>{{ $label }}<input name="{{ $key }}" value="{{ old($key,$settings[$key]??(['hero_title'=>'The art of draping.','hero_description'=>'Timeless silhouettes. Rich textures.','seo_title'=>'VWD Fashion','seo_description'=>'A concept luxury textile collection.'][$key]??'')) }}" @if(!in_array($key,['contact_email','whatsapp'])) required @endif></label>@endforeach
-<label>Hero image<input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp"></label>
-@foreach(['looks','rack','editorial'] as $section)<label><input type="checkbox" name="show_{{ $section }}" value="1" @checked(($settings['show_'.$section]??'1')==='1')> Show {{ $section }}</label>@endforeach
-<button>Save settings</button></form>
+<h1>Visual CMS & SEO</h1>
+@if(session('saved'))
+<p role="status">{{ session('saved') }}</p>
+@endif
+<form class="settings-form" method="post" enctype="multipart/form-data" action="{{ route('admin.content.save') }}">@csrf
+<section><h2>Hero & branding</h2><label>Hero title<input name="hero_title" maxlength="120" required value="{{ old('hero_title',$settings['hero_title']??'The art of draping.') }}"></label><label>Hero description<textarea name="hero_description" maxlength="500" required>{{ old('hero_description',$settings['hero_description']??'Timeless silhouettes. Rich textures.') }}</textarea></label>
+@if(!empty($settings['hero_image']))
+<img src="{{ asset('storage/'.$settings['hero_image']) }}" alt="Current hero image">
+@endif
+<label>Replace hero image<input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp"></label>
+@foreach(['theme_wine'=>'Primary color','theme_gold'=>'Accent color','theme_paper'=>'Background color'] as $key=>$label)
+<label>{{ $label }}<input type="color" name="{{ $key }}" value="{{ old($key,$settings[$key]??(['theme_wine'=>'#431b29','theme_gold'=>'#b68a48','theme_paper'=>'#f8f3e9'][$key])) }}"></label>
+@endforeach
+</section><section><h2>Section visibility</h2>
+@foreach(['looks','rack','editorial'] as $section)
+<label class="toggle"><input type="checkbox" name="show_{{ $section }}" value="1" @checked(($settings['show_'.$section]??'1')==='1')> Show {{ $section }}</label>
+@endforeach
+</section><section><h2>Search & contact</h2><label>SEO title<input name="seo_title" maxlength="120" required value="{{ old('seo_title',$settings['seo_title']??'VWD Fashion') }}"></label><label>SEO description<textarea name="seo_description" maxlength="320" required>{{ old('seo_description',$settings['seo_description']??'A concept luxury textile collection.') }}</textarea></label><label>Contact email<input type="email" name="contact_email" value="{{ old('contact_email',$settings['contact_email']??'') }}"></label><label>WhatsApp (international digits only)<input name="whatsapp" value="{{ old('whatsapp',$settings['whatsapp']??'') }}"></label></section><button>Save settings</button></form>
 @endsection
