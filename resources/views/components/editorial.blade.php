@@ -42,4 +42,41 @@ View details
 @endforeach
 </div></section>
 @endif
-<section class="editorial bridal" id="bridal"><p class="eyebrow">07 / Bridal edit</p><h2>For the extraordinary day.</h2><div class="bridal-track" tabindex="0" aria-label="Bridal concept collections">@foreach(['Crimson','Antique gold','Ivory','Rose','Emerald'] as $i=>$name)<article><div class="arch tone-{{ $i }}" aria-hidden="true"></div><h3>{{ $name }}</h3><p>Bridal concept palette</p></article>@endforeach</div><div class="look-controls"><button type="button" data-bridal="-1" aria-label="Previous bridal collection">←</button><button type="button" data-bridal="1" aria-label="Next bridal collection">→</button></div></section>
+<section class="editorial bridal" id="bridal">
+<p class="eyebrow">07 / Bridal edit</p><h2>For the extraordinary day.</h2>
+@php($bridalProducts=\App\Models\Product::published()->whereHas('collection',fn($q)=>$q->where('slug','bridal'))->with(['variants'=>fn($q)=>$q->where('active',true)])->orderBy('id')->limit(12)->get())
+<div class="bridal-track" tabindex="0" aria-label="Bridal collections">
+@if($bridalProducts->isNotEmpty())
+@foreach($bridalProducts as $product)
+<article>
+<a href="{{ route('shop.product',$product->slug) }}" style="color:inherit;text-decoration:none">
+<div class="arch tone-{{ $loop->index % 6 }}" style="overflow:hidden">
+@if($product->image_path)
+<img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">
+@endif
+</div>
+<h3>{{ $product->name }}</h3>
+@php($available=$product->variants->where('stock','>',0))
+@if($available->isNotEmpty())
+<p>From {{ config('shop.currency','PKR') }} {{ number_format($available->min('price_minor')/100,2) }}</p>
+@else
+<p>{{ $product->variants->isEmpty()?'View details':'Sold out' }}</p>
+@endif
+</a>
+<form method="post" action="{{ route('wishlist.toggle',$product) }}">
+@csrf
+<button type="submit" aria-label="Toggle wishlist for {{ $product->name }}">♡ Wishlist</button>
+</form>
+</article>
+@endforeach
+@else
+@foreach(['Crimson','Antique gold','Ivory','Rose','Emerald'] as $i=>$name)
+<article><div class="arch tone-{{ $i }}" aria-hidden="true"></div><h3>{{ $name }}</h3><p>Bridal concept palette</p></article>
+@endforeach
+@endif
+</div>
+<div class="look-controls"><button type="button" data-bridal="-1" aria-label="Previous bridal collection">←</button><button type="button" data-bridal="1" aria-label="Next bridal collection">→</button></div>
+@if($bridalProducts->isNotEmpty())
+<p style="text-align:center"><a href="{{ route('shop.index',['collection'=>'bridal']) }}">Explore the bridal edit →</a></p>
+@endif
+</section>
