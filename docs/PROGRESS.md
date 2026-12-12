@@ -1,3 +1,2 @@
-# Milestone 05
-
-Added COD checkout, order and order item migrations, server-side total calculation, stock row locking and transactional stock deduction, unique checkout token and session-scoped confirmation. Shipping and tax rules, final price confirmation, duplicate-request friendly recovery, cancellation/restocking, admin, wishlist and tests remain pending. Checkout is disabled by default until explicitly enabled in shop configuration. No deployment or runtime verification.
+# Milestone 06
+Added single-administrator password-hash login, session regeneration, login throttling, protected admin routes, count dashboard, catalog creation, variant inventory updates with stale-stock check, order list and controlled status transitions including transactional cancellation restock. Admin disabled until ADMIN_PASSWORD_HASH is configured. Multi-user RBAC, product/collection editing, media CMS, wishlist, audit log, runtime tests and deployment pending. Checkout remains disabled by default.

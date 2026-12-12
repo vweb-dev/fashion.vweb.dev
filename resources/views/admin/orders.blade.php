@@ -1,0 +1,4 @@
+@extends('layouts.admin')
+@section('content')
+<h1>Orders</h1>@forelse($orders as $o)<section><h2>{{ $o->reference }}</h2><p>{{ $o->name }} · {{ $o->email }} · {{ $o->phone }}</p><p>{{ $o->address }}, {{ $o->city }}</p><p>{{ $o->currency }} {{ number_format($o->total_minor/100,2) }} · {{ $o->status }}</p>@foreach($o->items as $item)<p>{{ $item->name }} / {{ $item->sku }} × {{ $item->quantity }}</p>@endforeach @php($options=['pending'=>['confirmed','cancelled'],'confirmed'=>['shipped','cancelled'],'shipped'=>['delivered']][$o->status]??[]) @if($options)<form method="post" action="{{ route('admin.status',$o) }}">@csrf @method('PATCH')<label>Next status<select name="status">@foreach($options as $option)<option>{{ $option }}</option>@endforeach</select></label><button>Update order</button></form>@endif</section>@empty<p>No orders yet.</p>@endforelse {{ $orders->links() }}
+@endsection
