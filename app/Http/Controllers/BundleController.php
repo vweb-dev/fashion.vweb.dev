@@ -10,11 +10,29 @@ class BundleController {
  $variants=ProductVariant::with('product')->where('active',true)->whereHas('product',fn($q)=>$q->published())->orderBy('sku')->get();
  return view('admin.bundles',compact('bundles','variants'));
  }
- public function store(Request $r){
+ private function validatedDraft(Request $r):array{
  $d=$r->validate(['name'=>'required|string|max:120','variants'=>'required|array|min:2|max:8','variants.*'=>'required|integer|distinct','price_minor'=>'required|integer|min:1|max:100000000']);
  $variants=ProductVariant::whereIn('id',$d['variants'])->where('active',true)->whereHas('product',fn($q)=>$q->published())->get();
  if($variants->count()!==count($d['variants'])||$variants->pluck('product_id')->unique()->count()!==count($d['variants'])||$d['price_minor']>$variants->sum('price_minor'))throw ValidationException::withMessages(['variants'=>'Choose distinct published products and a price no greater than their combined price.']);
- StoreSetting::create(['key'=>'bundle_draft_'.Str::uuid(),'value'=>json_encode(['name'=>$d['name'],'variants'=>$variants->pluck('id')->all(),'price_minor'=>(int)$d['price_minor']],JSON_THROW_ON_ERROR)]);
+ return ['name'=>$d['name'],'variants'=>$variants->pluck('id')->all(),'price_minor'=>(int)$d['price_minor']];
+ }
+ public function store(Request $r){
+ StoreSetting::create(['key'=>'bundle_draft_'.Str::uuid(),'value'=>json_encode($this->validatedDraft($r),JSON_THROW_ON_ERROR)]);
  return redirect()->route('admin.bundles')->with('saved','Draft saved. Not available for purchase.');
+ }
+ private function draft(int $id):StoreSetting{
+ $setting=StoreSetting::findOrFail($id);
+ abort_unless(preg_match('/^bundle_draft_[0-9a-f-]{36}$/D',$setting->key),404);
+ return $setting;
+ }
+ public function update(Request $r,int $id){
+ $setting=$this->draft($id);
+ $setting->update(['value'=>json_encode($this->validatedDraft($r),JSON_THROW_ON_ERROR)]);
+ return redirect()->route('admin.bundles')->with('saved','Draft updated.');
+ }
+ public function destroy(Request $r,int $id){
+ $r->validate(['confirm'=>'accepted']);
+ $this->draft($id)->delete();
+ return redirect()->route('admin.bundles')->with('saved','Draft deleted.');
  }
 }

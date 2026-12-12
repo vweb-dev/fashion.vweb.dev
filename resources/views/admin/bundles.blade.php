@@ -19,7 +19,27 @@
 @foreach($bundles as $bundle)
 @php($draft=json_decode($bundle->value,true))
 @if(is_array($draft))
-<article><h2>{{ $draft['name'] }}</h2><p>Draft · {{ count($draft['variants']) }} items · PKR {{ number_format($draft['price_minor']/100,2) }}</p></article>
+<article><h2>{{ $draft['name'] }}</h2><p>Draft · {{ count($draft['variants']) }} items · PKR {{ number_format($draft['price_minor']/100,2) }}</p>
+<details><summary>Edit draft</summary>
+<form method="post" action="{{ route('admin.bundles.update',$bundle->id) }}" class="settings-form">
+@csrf
+@method('PATCH')
+<label>Name<input name="name" required maxlength="120" value="{{ $draft['name'] }}"></label>
+<label>Variants<select name="variants[]" multiple required size="8">
+@foreach($variants as $variant)
+<option value="{{ $variant->id }}" @selected(in_array($variant->id,$draft['variants']))>{{ $variant->product->name }} — {{ $variant->sku }}</option>
+@endforeach
+</select></label>
+<label>Proposed price (minor units)<input name="price_minor" type="number" min="1" max="100000000" required value="{{ $draft['price_minor'] }}"></label>
+<button>Update draft</button>
+</form>
+<form method="post" action="{{ route('admin.bundles.destroy',$bundle->id) }}">
+@csrf
+@method('DELETE')
+<label><input type="checkbox" name="confirm" value="1" required> Confirm deletion of this draft only</label>
+<button>Delete draft</button>
+</form>
+</details></article>
 @endif
 @endforeach
 {{ $bundles->links() }}

@@ -23,3 +23,5 @@ Route::get('/sitemap.xml',[\App\Http\Controllers\SitemapController::class,'index
 Route::post('/cart/look',[CartController::class,'addLook'])->name('cart.look');
 
 Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireAdmin::class)->group(function(){Route::get('/bundles',[\App\Http\Controllers\BundleController::class,'index'])->name('bundles');Route::post('/bundles',[\App\Http\Controllers\BundleController::class,'store'])->name('bundles.store');});
+
+Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireAdmin::class)->group(function(){Route::patch('/bundles/{id}',[\App\Http\Controllers\BundleController::class,'update'])->whereNumber('id')->name('bundles.update');Route::delete('/bundles/{id}',[\App\Http\Controllers\BundleController::class,'destroy'])->whereNumber('id')->name('bundles.destroy');});
