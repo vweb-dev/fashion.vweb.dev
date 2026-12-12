@@ -1,3 +1,3 @@
-# Milestone 02
+# Milestone 03
 
-Added Vite/Tailwind/Alpine dependency declarations and build entry points; dependencies not installed or built yet. Added vanilla JS lookbook navigation, rack category filtering and accessible native dialog quick view. All visuals are concept CSS placeholders. GSAP and Lenis declared but not activated. MySQL catalog, checkout, admin, CI and runtime verification pending.
+Added fanned textile palette cards, editorial film placeholder, native scroll-snap bridal carousel and controls. GSAP/ScrollTrigger and Lenis initialization added to Vite entry point with desktop/reduced-motion gating. Actual photography, video, reels, database catalog, dependency installation, build and runtime verification remain pending. No deployment.
