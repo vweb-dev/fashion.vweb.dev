@@ -21,3 +21,5 @@ Route::get('/wishlist',[\App\Http\Controllers\WishlistController::class,'index']
 Route::get('/sitemap.xml',[\App\Http\Controllers\SitemapController::class,'index'])->name('seo.sitemap');Route::get('/robots.txt',[\App\Http\Controllers\SitemapController::class,'robots'])->name('seo.robots');
 
 Route::post('/cart/look',[CartController::class,'addLook'])->name('cart.look');
+
+Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireAdmin::class)->group(function(){Route::get('/bundles',[\App\Http\Controllers\BundleController::class,'index'])->name('bundles');Route::post('/bundles',[\App\Http\Controllers\BundleController::class,'store'])->name('bundles.store');});
