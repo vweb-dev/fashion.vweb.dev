@@ -20,11 +20,14 @@ $palette=['theme_wine'=>['--wine','#431b29'],'theme_gold'=>['--gold','#b68a48'],
 }
 body{background:var(--paper)}.lookbook,.brand-strip{background:var(--wine)}.collections .arch,.look-stage{border-color:var(--gold)}
 </style></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/">VWD <span>FASHION</span></a><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#looks">Looks</a><a href="#rack">Rack</a><a href="#atelier">Atelier</a><a href="{{ route('shop.index') }}">Shop</a><a href="{{ route('cart.index') }}">Bag</a></nav></header><main id="main"><section class="hero"><div class="hero-copy"><p class="eyebrow">The textile atelier · Concept edition</p><h1>{{ $settings['hero_title']??'The art of draping.' }}</h1><p>{{ $settings['hero_description']??'Timeless silhouettes. Rich textures. A new expression of heritage.' }}</p><a class="cta" href="#collections">Explore collections <span aria-hidden="true">↗</span></a><a class="cta secondary" href="{{ route('shop.index') }}">Browse the rack</a></div>
-@if(!empty($settings['hero_image']))<picture class="hero-image">
+@if(!empty($settings['hero_image']) || is_file(public_path('images/editorial/hero-desktop.webp')))
+<picture class="hero-image">
 @if(!empty($settings['hero_mobile_image']))
 <source media="(max-width: 600px)" srcset="{{ asset('storage/'.$settings['hero_mobile_image']) }}">
+@elseif(empty($settings['hero_image']) && is_file(public_path('images/editorial/hero-mobile.webp')))
+<source media="(max-width: 600px)" srcset="{{ asset('images/editorial/hero-mobile.webp') }}">
 @endif
-<img src="{{ asset('storage/'.$settings['hero_image']) }}" alt="{{ $settings['hero_image_alt']??'' }}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover">
+<img src="{{ !empty($settings['hero_image']) ? asset('storage/'.$settings['hero_image']) : asset('images/editorial/hero-desktop.webp') }}" alt="{{ $settings['hero_image_alt']??'' }}" fetchpriority="high" style="width:100%;height:100%;object-fit:cover">
 </picture>
 @else
 <div class="silk" aria-hidden="true"></div>
