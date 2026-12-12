@@ -38,11 +38,18 @@ body{background:var(--paper)}.lookbook,.brand-strip{background:var(--wine)}.coll
 <article><a href="{{ route('shop.index',['collection'=>$collection->slug]) }}"><div class="arch tone-{{ $index }}">
 @if($collection->image_path)
 <img src="{{ asset('storage/'.$collection->image_path) }}" alt="" loading="lazy" decoding="async">
+@elseif(in_array($collection->slug,['ceremony','heritage','everyday','evening','festive','bridal'],true) && is_file(public_path('images/editorial/collections/'.$collection->slug.'.webp')))
+<img src="{{ asset('images/editorial/collections/'.$collection->slug.'.webp') }}" alt="" loading="lazy" decoding="async" width="800" height="1200">
 @endif
 </div><h3>{{ $collection->name }}</h3><p>Explore collection</p></a></article>
 @empty
 @foreach(['Ceremony','Heritage','Everyday','Evening','Festive','Bridal'] as $index=>$mood)
-<article><div class="arch tone-{{ $index }}" aria-hidden="true"></div><h3>{{ $mood }}</h3><p>Concept collection</p></article>
+@php($editorialPath='images/editorial/collections/'.strtolower($mood).'.webp')
+<article><div class="arch tone-{{ $index }}" aria-hidden="true">
+@if(is_file(public_path($editorialPath)))
+<img src="{{ asset($editorialPath) }}" alt="" loading="lazy" decoding="async" width="800" height="1200">
+@endif
+</div><h3>{{ $mood }}</h3><p>Concept collection</p></article>
 @endforeach
 @endforelse
 </div></section>
