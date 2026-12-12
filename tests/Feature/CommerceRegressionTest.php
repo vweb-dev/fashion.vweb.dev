@@ -51,4 +51,32 @@ class CommerceRegressionTest extends TestCase {
  $this->post('/test-bundle-store',['name'=>'Test Buyer','email'=>'buyer@example.com','phone'=>'03000000000','city'=>'Lahore','address'=>'Test address','token'=>$token])->assertRedirect('/test-bundle-success')->assertSessionHas('cart',[$a->id=>1]);
  $order=Order::firstOrFail();$this->assertEquals(185000,$order->total_minor);$this->assertEquals(20000,$order->discount_minor);$this->assertEquals(2,$order->items()->count());$this->assertEquals(1,$a->fresh()->stock);$this->assertEquals(1,$b->fresh()->stock);
  }
+
+ public function test_admin_operational_pages_require_authentication():void {
+ foreach(['/admin','/admin/media','/admin/orders','/admin/content','/admin/catalog'] as $path)$this->get($path)->assertRedirect(route('admin.login'));
+ }
+ private function regularCheckoutRoutes():void {
+ Route::middleware('web')->get('/test-checkout',[\App\Http\Controllers\CheckoutController::class,'show'])->name('checkout.show');
+ Route::middleware('web')->post('/test-checkout',[\App\Http\Controllers\CheckoutController::class,'store'])->name('checkout.store');
+ Route::middleware('web')->get('/test-order-success',fn()=> 'ok')->name('checkout.success');
+ app('router')->getRoutes()->refreshNameLookups();
+ }
+ private function buyer(string $token):array {
+ return ['name'=>'Test Buyer','email'=>'buyer@example.com','phone'=>'03000000000','city'=>'Lahore','address'=>'Test address','token'=>$token];
+ }
+ public function test_regular_checkout_rejects_changed_price_without_stock_loss():void {
+ [$a,$b]=$this->items();$this->regularCheckoutRoutes();
+ $this->withSession(['cart'=>[$a->id=>1]])->get('/test-checkout')->assertOk();
+ $token=session('checkout_token');$a->update(['price_minor'=>120000]);
+ $this->from('/test-checkout')->post('/test-checkout',$this->buyer($token))->assertSessionHasErrors('cart');
+ $this->assertSame(0,Order::count());$this->assertEquals(2,$a->fresh()->stock);
+ }
+ public function test_regular_checkout_sequential_replay_cannot_create_second_order():void {
+ [$a,$b]=$this->items();$this->regularCheckoutRoutes();
+ $this->withSession(['cart'=>[$a->id=>1]])->get('/test-checkout')->assertOk();
+ $data=$this->buyer(session('checkout_token'));
+ $this->post('/test-checkout',$data)->assertRedirect('/test-order-success');
+ $this->from('/test-checkout')->post('/test-checkout',$data)->assertSessionHasErrors('token');
+ $this->assertSame(1,Order::count());$this->assertEquals(1,$a->fresh()->stock);
+ }
 }
