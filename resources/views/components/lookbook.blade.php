@@ -29,17 +29,30 @@
 @endif @if(($settings['show_rack']??'1')==='1')<section class="rack" id="rack" data-rack><p class="eyebrow">04 / The rack</p><h2>Discover the palette.</h2>@if(!\App\Models\Product::published()->exists())
 <div class="filters" aria-label="Filter concept collection"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="occasion" aria-pressed="false">Occasion</button><button type="button" data-filter="everyday" aria-pressed="false">Everyday</button></div>
 @endif
-@php($rackProducts=\App\Models\Product::published()->with('collection')->orderBy('id')->limit(24)->get())
+@php($rackProducts=\App\Models\Product::published()->with(['collection','variants'=>fn($q)=>$q->where('active',true)])->orderBy('id')->limit(24)->get())
 @if($rackProducts->isNotEmpty())
 <div class="rack-grid">
 @foreach($rackProducts as $product)
-<a class="rack-item" href="{{ route('shop.product',$product->slug) }}" style="display:block;text-decoration:none;text-align:center">
+<article><a class="rack-item" href="{{ route('shop.product',$product->slug) }}" style="display:block;text-decoration:none;text-align:center">
 <span class="fabric" style="display:block;overflow:hidden">
 @if($product->image_path)
 <img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy" decoding="async" style="width:100%;height:100%;object-fit:cover">
 @endif
 </span><span>{{ $product->name }}</span><small style="display:block">{{ $product->collection->name }}</small>
 </a>
+<button type="button" hidden data-quick-view="{{ $product->id }}" aria-haspopup="dialog">Quick view</button>
+<dialog id="quick-product-{{ $product->id }}" aria-labelledby="quick-title-{{ $product->id }}">
+<form method="dialog"><button aria-label="Close product details">Close ×</button></form>
+<h3 id="quick-title-{{ $product->id }}">{{ $product->name }}</h3>
+@if($product->image_path)
+<img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy" style="max-width:100%;max-height:45vh;object-fit:contain">
+@endif
+<p>{{ $product->description }}</p>
+@foreach($product->variants as $variant)
+<p>{{ $variant->size }} {{ $variant->color }} · {{ config('shop.currency','PKR') }} {{ number_format($variant->price_minor/100,2) }} · {{ $variant->stock>0?'In stock':'Sold out' }}</p>
+@endforeach
+<a href="{{ route('shop.product',$product->slug) }}">Select options &amp; shop →</a>
+</dialog></article>
 @endforeach
 </div>
 @else
