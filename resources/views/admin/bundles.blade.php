@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('content')
 <h1>Curated outfit bundles</h1>
-<p>Draft only. Bundle checkout and publishing are not enabled.</p>
+<p>Publish available outfits as a showcase. Bundle purchases remain disabled. Editing a bundle returns it to draft.</p>
 @if(session('saved'))
 <p role="status">{{ session('saved') }}</p>
 @endif
@@ -19,7 +19,13 @@
 @foreach($bundles as $bundle)
 @php($draft=json_decode($bundle->value,true))
 @if(is_array($draft))
-<article><h2>{{ $draft['name'] }}</h2><p>Draft · {{ count($draft['variants']) }} items · PKR {{ number_format($draft['price_minor']/100,2) }}</p>
+<article><h2>{{ $draft['name'] }}</h2><p>{{ !empty($draft['published'])?'Published showcase':'Draft' }} · {{ count($draft['variants']) }} items · PKR {{ number_format($draft['price_minor']/100,2) }}</p>
+<form method="post" action="{{ route('admin.bundles.publish',$bundle->id) }}">
+@csrf
+@method('PATCH')
+<input type="hidden" name="published" value="{{ empty($draft['published'])?'1':'0' }}">
+<button>{{ empty($draft['published'])?'Publish showcase':'Unpublish' }}</button>
+</form>
 <details><summary>Edit draft</summary>
 <form method="post" action="{{ route('admin.bundles.update',$bundle->id) }}" class="settings-form">
 @csrf

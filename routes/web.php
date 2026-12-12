@@ -25,3 +25,6 @@ Route::post('/cart/look',[CartController::class,'addLook'])->name('cart.look');
 Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireAdmin::class)->group(function(){Route::get('/bundles',[\App\Http\Controllers\BundleController::class,'index'])->name('bundles');Route::post('/bundles',[\App\Http\Controllers\BundleController::class,'store'])->name('bundles.store');});
 
 Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireAdmin::class)->group(function(){Route::patch('/bundles/{id}',[\App\Http\Controllers\BundleController::class,'update'])->whereNumber('id')->name('bundles.update');Route::delete('/bundles/{id}',[\App\Http\Controllers\BundleController::class,'destroy'])->whereNumber('id')->name('bundles.destroy');});
+
+Route::get('/bundles',[\App\Http\Controllers\BundleController::class,'showcase'])->name('shop.bundles');
+Route::patch('/admin/bundles/{id}/publish',[\App\Http\Controllers\BundleController::class,'publish'])->middleware(\App\Http\Middleware\RequireAdmin::class)->whereNumber('id')->name('admin.bundles.publish');

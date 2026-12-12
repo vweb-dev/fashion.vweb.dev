@@ -8,4 +8,4 @@
 <meta name="robots" content="noindex,follow">
 @endif
 @yield('seo')
-</head><body><header><a class="brand" href="/">VWD FASHION</a><nav><a href="{{ route('shop.index') }}">Shop</a><a href="{{ route('cart.index') }}">Bag</a><a href="{{ route('wishlist.index') }}">Wishlist</a></nav></header><main class="shop-main">@yield('content')</main><footer>VWD Fashion · Concept storefront</footer></body></html>
+</head><body><header><a class="brand" href="/">VWD FASHION</a><nav><a href="{{ route('shop.index') }}">Shop</a><a href="{{ route('shop.bundles') }}">Outfits</a><a href="{{ route('cart.index') }}">Bag</a><a href="{{ route('wishlist.index') }}">Wishlist</a></nav></header><main class="shop-main">@yield('content')</main><footer>VWD Fashion · Concept storefront</footer></body></html>

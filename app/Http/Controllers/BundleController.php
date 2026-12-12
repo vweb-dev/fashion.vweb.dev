@@ -35,4 +35,23 @@ class BundleController {
  $this->draft($id)->delete();
  return redirect()->route('admin.bundles')->with('saved','Draft deleted.');
  }
+ public function publish(Request $r,int $id){
+ $setting=$this->draft($id);
+ $draft=json_decode($setting->value,true,512,JSON_THROW_ON_ERROR);
+ if($r->boolean('published') && !\App\Support\BundleAvailability::resolve($draft))throw ValidationException::withMessages(['bundle'=>'Bundle products or price are no longer available.']);
+ $draft['published']=$r->boolean('published');
+ $setting->update(['value'=>json_encode($draft,JSON_THROW_ON_ERROR)]);
+ return redirect()->route('admin.bundles')->with('saved','Showcase visibility updated.');
+ }
+ public function showcase(){
+ $bundles=[];
+ foreach(StoreSetting::where('key','like','bundle_draft_%')->orderByDesc('id')->cursor() as $setting){
+ $draft=json_decode($setting->value,true);
+ if(!is_array($draft)||empty($draft['published']))continue;
+ $variants=\App\Support\BundleAvailability::resolve($draft);
+ if($variants)$bundles[]=['draft'=>$draft,'variants'=>$variants];
+ if(count($bundles)>=24)break;
+ }
+ return view('shop.bundles',compact('bundles'));
+ }
 }
