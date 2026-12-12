@@ -1,5 +1,31 @@
 @props(['settings'=>[]])
-@if(($settings['show_looks']??'1')==='1')<section class="lookbook" id="looks" data-lookbook><p class="eyebrow">03 / Style journal</p><h2>Try the look.</h2><p>Explore six concept silhouettes. Photography and inventory are not yet available.</p><div class="look-layout"><div class="look-stage" data-stage aria-hidden="true"></div><div><p class="eyebrow" data-count>01 / 06</p><h3 data-name>Ceremony</h3><p data-description>Rich wine and antique gold.</p><div class="look-controls"><button type="button" data-prev aria-label="Previous look">←</button><button type="button" data-next aria-label="Next look">→</button></div><p role="status" data-announcement class="sr-only"></p></div></div></section>
+@if(($settings['show_looks']??'1')==='1')<section class="lookbook" id="looks">
+@php($featured=\App\Models\Product::published()->with('collection')->orderBy('id')->limit(8)->get())
+@if($featured->isNotEmpty())
+<p class="eyebrow">03 / Style journal</p><h2>Shop the look.</h2>
+<p>Discover pieces from our published collections.</p>
+<div class="reel-track" tabindex="0" aria-label="Shoppable editorial products">
+@foreach($featured as $product)
+<article>
+<a href="{{ route('shop.product',$product->slug) }}" style="color:inherit;text-decoration:none">
+<div class="look-stage tone-{{ $loop->index % 6 }}">
+@if($product->image_path)
+<img src="{{ asset('storage/'.$product->image_path) }}" alt="{{ $product->name }}" loading="lazy" decoding="async">
+@endif
+</div>
+<h3>{{ $product->name }}</h3><p>{{ $product->collection->name }}</p><span>View product →</span>
+</a>
+<form method="post" action="{{ route('wishlist.toggle',$product) }}">
+@csrf
+<button type="submit" aria-label="Toggle wishlist for {{ $product->name }}">♡ Wishlist</button>
+</form>
+</article>
+@endforeach
+</div>
+@else
+<p class="eyebrow">03 / Style journal</p><h2>Try the look.</h2><p>Explore six concept silhouettes. Photography and inventory are not yet available.</p><div class="look-layout" data-lookbook><div class="look-stage" data-stage aria-hidden="true"></div><div><p class="eyebrow" data-count>01 / 06</p><h3 data-name>Ceremony</h3><p data-description>Rich wine and antique gold.</p><div class="look-controls"><button type="button" data-prev aria-label="Previous look">←</button><button type="button" data-next aria-label="Next look">→</button></div><p role="status" data-announcement class="sr-only"></p></div></div>
+@endif
+</section>
 @endif @if(($settings['show_rack']??'1')==='1')<section class="rack" id="rack" data-rack><p class="eyebrow">04 / The rack</p><h2>Discover the palette.</h2>@if(!\App\Models\Product::published()->exists())
 <div class="filters" aria-label="Filter concept collection"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="occasion" aria-pressed="false">Occasion</button><button type="button" data-filter="everyday" aria-pressed="false">Everyday</button></div>
 @endif
