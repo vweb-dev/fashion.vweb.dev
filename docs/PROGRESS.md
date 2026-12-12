@@ -1,2 +1,2 @@
-# Milestone 14
-Previous visual CI run 48944901247 passed. Added responsive admin sidebar, active navigation, dashboard shortcuts, grouped visual CMS, hero preview and validated theme colors applied to selected storefront elements. New CI pending. Full design token coverage, section ordering, typography settings and browser QA remain pending.
+# Milestone 15
+Previous admin CI run 48945485510 passed. Added server-side checkout quote, itemized totals, configurable flat shipping, shipping snapshot and stale price/quantity protection inside stock-locking transaction. Checkout remains disabled by default. New CI pending. Admin shipping UI, tax, payment gateway and checkout-specific integration tests remain pending.
