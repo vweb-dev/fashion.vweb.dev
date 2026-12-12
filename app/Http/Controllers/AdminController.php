@@ -9,7 +9,18 @@ class AdminController {
 public function login(){return view('admin.login');}
 public function authenticate(Request $r){$r->validate(['password'=>'required|string|max:200']);$hash=(string)config('admin.password_hash');if(!$hash||!password_verify($r->input('password'),$hash))return back()->withErrors(['password'=>'Invalid credentials.']);$r->session()->regenerate();$r->session()->put('admin_auth',hash('sha256',$hash));return redirect()->route('admin.dashboard');}
 public function logout(Request $r){$r->session()->invalidate();$r->session()->regenerateToken();return redirect()->route('admin.login');}
-public function dashboard(){return view('admin.dashboard',['collections'=>Collection::count(),'products'=>Product::count(),'variants'=>ProductVariant::count(),'orders'=>Order::count()]);}
+public function dashboard(){
+$published=Product::published();
+$stock=ProductVariant::where('active',true)->whereHas('product',fn($q)=>$q->published());
+$media=\App\Models\MediaAsset::where('active',true);
+return view('admin.dashboard',[
+'collections'=>Collection::count(),'products'=>Product::count(),'variants'=>ProductVariant::count(),'orders'=>Order::count(),
+'publishedProducts'=>(clone $published)->count(),'missingPhotos'=>(clone $published)->where(fn($q)=>$q->whereNull('image_path')->orWhere('image_path',''))->count(),
+'lowStock'=>(clone $stock)->whereBetween('stock',[1,5])->count(),'outOfStock'=>(clone $stock)->where('stock',0)->count(),
+'orderStatuses'=>Order::selectRaw('status, count(*) as aggregate')->groupBy('status')->pluck('aggregate','status'),
+'films'=>(clone $media)->where('kind','video')->where('placement','film')->count(),'reels'=>(clone $media)->where('kind','video')->where('placement','reel')->count(),
+'checkoutEnabled'=>config('shop.checkout_enabled',false)
+]);}
 public function catalog(){return view('admin.catalog',['collections'=>Collection::orderBy('name')->get(),'products'=>Product::with('variants')->orderByDesc('id')->paginate(20)]);}
 public function collection(Request $r){$d=$r->validate(['name'=>'required|string|max:120','slug'=>'required|alpha_dash|max:120|unique:collections,slug']);Collection::create($d+['active'=>$r->boolean('active')]);return back();}
 public function product(Request $r){$d=$r->validate(['collection_id'=>'required|exists:collections,id','name'=>'required|string|max:120','slug'=>'required|alpha_dash|max:120|unique:products,slug','description'=>'nullable|string|max:10000']);Product::create($d+['active'=>$r->boolean('active')]);return back();}
