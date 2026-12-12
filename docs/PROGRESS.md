@@ -1,2 +1,2 @@
-# Milestone 08
-Added GitHub Actions PHP/MySQL/Node verification pipeline, PHPUnit configuration and four feature tests, robots exclusions and deployment checklist. CI results not yet verified. No dependency lockfiles generated in this change. Standalone media library, wishlist, video management, sitemap, visual assets and deployment remain pending.
+# Milestone 09 — CI repair
+First CI run: dependencies, Vite build, MySQL migrations, route list and view cache passed. PHPUnit 3 passed, 1 failed (homepage Blade parse error). Separated adjacent Blade directives and replaced conditional Vite directive with explicit PHP block. Fix pending CI confirmation. Media library deferred until homepage regression passes.
