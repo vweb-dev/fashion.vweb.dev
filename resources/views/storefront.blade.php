@@ -29,7 +29,7 @@ body{background:var(--paper)}.lookbook,.brand-strip{background:var(--wine)}.coll
 @else
 <div class="silk" aria-hidden="true"></div>
 @endif
-</section><div class="brand-strip" aria-label="Collection themes"><span>Heritage textiles</span><span>Contemporary silhouettes</span><span>Editorial collections</span></div><section id="collections" class="collections"><p class="eyebrow">01 / The collection</p><h2>Six expressions of elegance.</h2><div class="grid">
+</section><div class="brand-strip" aria-label="Collection themes"><span>Heritage textiles</span><span>Contemporary silhouettes</span><span>Editorial collections</span></div><section id="collections" class="collections"><p class="eyebrow">01 / The collection</p><h2>{{ $settings['collections_title']??'Six expressions of elegance.' }}</h2><div class="grid">
 @php($collections=\App\Models\Collection::where('active',true)->orderBy('id')->limit(6)->get())
 @forelse($collections as $index=>$collection)
 <article><a href="{{ route('shop.index',['collection'=>$collection->slug]) }}"><div class="arch tone-{{ $index }}">
@@ -45,7 +45,7 @@ body{background:var(--paper)}.lookbook,.brand-strip{background:var(--wine)}.coll
 </div></section>
 @if(($settings['show_looks']??'1')==='1'||($settings['show_rack']??'1')==='1')<x-lookbook :settings="$settings"/>
 @endif
-@if(($settings['show_editorial']??'1')==='1')<x-editorial/>
+@if(($settings['show_editorial']??'1')==='1')<x-editorial :settings="$settings"/>
 @endif
 <section id="atelier" class="atelier"><p class="eyebrow">02 / Our atelier</p><h2>Craft meets contemporary design.</h2><p>A digital fashion concept by VWEB.DEV. Product photography and commerce are forthcoming.</p></section></main><footer>VWD Fashion · Concept storefront by VWEB.DEV @if(!empty($settings['contact_email']))<a href="mailto:{{ $settings['contact_email'] }}">Email us</a>
 @endif @if(!empty($settings['whatsapp']))<a href="https://wa.me/{{ $settings['whatsapp'] }}">WhatsApp</a>

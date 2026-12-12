@@ -19,8 +19,21 @@
 <label>{{ $label }}<input type="color" name="{{ $key }}" value="{{ old($key,$settings[$key]??(['theme_wine'=>'#431b29','theme_gold'=>'#b68a48','theme_paper'=>'#f8f3e9'][$key])) }}"></label>
 @endforeach
 </section><section><h2>Section visibility</h2>
-@foreach(['looks','rack','editorial'] as $section)
+@foreach(['looks','rack','editorial','silks','film','reels','bridal'] as $section)
 <label class="toggle"><input type="checkbox" name="show_{{ $section }}" value="1" @checked(($settings['show_'.$section]??'1')==='1')> Show {{ $section }}</label>
+@endforeach
+</section><section><h2>Editorial content</h2>
+<label>silks title<input name="silks_title" maxlength="120" required value="{{ old('silks_title',$settings['silks_title']??'Pick your palette.') }}"></label>
+<label>film title<input name="film_title" maxlength="120" required value="{{ old('film_title',$settings['film_title']??'Movement in every thread.') }}"></label>
+<label>reels title<input name="reels_title" maxlength="120" required value="{{ old('reels_title',$settings['reels_title']??'Stories in motion.') }}"></label>
+<label>bridal title<input name="bridal_title" maxlength="120" required value="{{ old('bridal_title',$settings['bridal_title']??'For the extraordinary day.') }}"></label>
+<label>collections title<input name="collections_title" maxlength="120" required value="{{ old('collections_title',$settings['collections_title']??'Six expressions of elegance.') }}"></label>
+@foreach(['silks_collection'=>'Textile collection','bridal_collection'=>'Bridal collection'] as $key=>$label)
+<label>{{ $label }}<select name="{{ $key }}"><option value="">Automatic default</option>
+@foreach($collections as $collection)
+<option value="{{ $collection->slug }}" @selected(old($key,$settings[$key]??'')===$collection->slug)>{{ $collection->name }}</option>
+@endforeach
+</select></label>
 @endforeach
 </section><section><h2>Search & contact</h2><label>SEO title<input name="seo_title" maxlength="120" required value="{{ old('seo_title',$settings['seo_title']??'VWD Fashion') }}"></label><label>SEO description<textarea name="seo_description" maxlength="320" required>{{ old('seo_description',$settings['seo_description']??'A concept luxury textile collection.') }}</textarea></label><label>Contact email<input type="email" name="contact_email" value="{{ old('contact_email',$settings['contact_email']??'') }}"></label><label>WhatsApp (international digits only)<input name="whatsapp" value="{{ old('whatsapp',$settings['whatsapp']??'') }}"></label></section><button>Save settings</button></form>
 @endsection

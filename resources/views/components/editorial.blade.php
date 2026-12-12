@@ -1,6 +1,8 @@
+@props(['settings'=>[]])
+@if(($settings['show_silks']??'1')==='1')
 <section class="editorial" id="silks">
-<p class="eyebrow">05 / Textile studies</p><h2>Pick your palette.</h2>
-@php($paletteProducts=\App\Models\Product::published()->with(['variants'=>fn($q)=>$q->where('active',true)])->orderBy('id')->limit(5)->get())
+<p class="eyebrow">05 / Textile studies</p><h2>{{ $settings['silks_title']??'Pick your palette.' }}</h2>
+@php($paletteProducts=\App\Models\Product::published()->when(!empty($settings['silks_collection']),fn($q)=>$q->whereHas('collection',fn($q)=>$q->where('slug',$settings['silks_collection'])))->with(['variants'=>fn($q)=>$q->where('active',true)])->orderBy('id')->limit(5)->get())
 <div class="silk-fan" aria-label="Textile selection">
 @if($paletteProducts->isNotEmpty())
 @foreach($paletteProducts as $i=>$product)
@@ -27,24 +29,29 @@ View details
 @endif
 </div><p style="text-align:center"><a href="{{ route('shop.index') }}">Explore all textiles →</a></p>
 </section>
-<section class="film" id="film"><p class="eyebrow">06 / Muse film</p><h2>Movement in every thread.</h2>@php($film=\App\Models\MediaAsset::where('active',true)->where('kind','video')->where('placement','film')->orderBy('position')->orderBy('id')->first())
+@endif
+@if(($settings['show_film']??'1')==='1')
+<section class="film" id="film"><p class="eyebrow">06 / Muse film</p><h2>{{ $settings['film_title']??'Movement in every thread.' }}</h2>@php($film=\App\Models\MediaAsset::where('active',true)->where('kind','video')->where('placement','film')->orderBy('position')->orderBy('id')->first())
 <div class="film-frame">
 @if($film)
 <video controls playsinline preload="none" aria-label="{{ $film->title }}" src="{{ asset('storage/'.$film->path) }}"></video>
 @else
 <p>Editorial film coming soon</p><span>Concept edition · No video available yet</span>
 @endif
-</div></section>@php($reels=\App\Models\MediaAsset::where('active',true)->where('kind','video')->where('placement','reel')->orderBy('position')->orderBy('id')->limit(12)->get())
-@if($reels->isNotEmpty())
-<section class="editorial" id="reels"><p class="eyebrow">Muse reels</p><h2>Stories in motion.</h2><div class="reel-track" tabindex="0" aria-label="Editorial reels">
+</div></section>
+@endif
+@php($reels=\App\Models\MediaAsset::where('active',true)->where('kind','video')->where('placement','reel')->orderBy('position')->orderBy('id')->limit(12)->get())
+@if(($settings['show_reels']??'1')==='1' && $reels->isNotEmpty())
+<section class="editorial" id="reels"><p class="eyebrow">Muse reels</p><h2>{{ $settings['reels_title']??'Stories in motion.' }}</h2><div class="reel-track" tabindex="0" aria-label="Editorial reels">
 @foreach($reels as $reel)
 <article><video controls playsinline preload="none" aria-label="{{ $reel->title }}" src="{{ asset('storage/'.$reel->path) }}"></video><h3>{{ $reel->title }}</h3></article>
 @endforeach
 </div></section>
 @endif
+@if(($settings['show_bridal']??'1')==='1')
 <section class="editorial bridal" id="bridal">
-<p class="eyebrow">07 / Bridal edit</p><h2>For the extraordinary day.</h2>
-@php($bridalProducts=\App\Models\Product::published()->whereHas('collection',fn($q)=>$q->where('slug','bridal'))->with(['variants'=>fn($q)=>$q->where('active',true)])->orderBy('id')->limit(12)->get())
+<p class="eyebrow">07 / Bridal edit</p><h2>{{ $settings['bridal_title']??'For the extraordinary day.' }}</h2>
+@php($bridalProducts=\App\Models\Product::published()->whereHas('collection',fn($q)=>$q->where('slug',($settings['bridal_collection']??'')?:'bridal'))->with(['variants'=>fn($q)=>$q->where('active',true)])->orderBy('id')->limit(12)->get())
 <div class="bridal-track" tabindex="0" aria-label="Bridal collections">
 @if($bridalProducts->isNotEmpty())
 @foreach($bridalProducts as $product)
@@ -77,6 +84,8 @@ View details
 </div>
 <div class="look-controls"><button type="button" data-bridal="-1" aria-label="Previous bridal collection">←</button><button type="button" data-bridal="1" aria-label="Next bridal collection">→</button></div>
 @if($bridalProducts->isNotEmpty())
-<p style="text-align:center"><a href="{{ route('shop.index',['collection'=>'bridal']) }}">Explore the bridal edit →</a></p>
+<p style="text-align:center"><a href="{{ route('shop.index',['collection'=>$settings['bridal_collection']??'bridal']) }}">Explore the bridal edit →</a></p>
 @endif
 </section>
+
+@endif
