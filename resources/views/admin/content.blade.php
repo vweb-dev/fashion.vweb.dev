@@ -9,6 +9,11 @@
 @if(!empty($settings['hero_image']))
 <img src="{{ asset('storage/'.$settings['hero_image']) }}" alt="Current hero image">
 @endif
+@if(!empty($settings['hero_mobile_image']))
+<img src="{{ asset('storage/'.$settings['hero_mobile_image']) }}" alt="Current mobile hero">
+@endif
+<label>Mobile hero (portrait)<input type="file" name="hero_mobile_image" accept="image/jpeg,image/png,image/webp"></label>
+<label>Hero image alternative text (leave empty if decorative)<input name="hero_image_alt" maxlength="255" value="{{ old('hero_image_alt',$settings['hero_image_alt']??'') }}"></label>
 <label>Replace hero image<input type="file" name="hero_image" accept="image/jpeg,image/png,image/webp"></label>
 @foreach(['theme_wine'=>'Primary color','theme_gold'=>'Accent color','theme_paper'=>'Background color'] as $key=>$label)
 <label>{{ $label }}<input type="color" name="{{ $key }}" value="{{ old($key,$settings[$key]??(['theme_wine'=>'#431b29','theme_gold'=>'#b68a48','theme_paper'=>'#f8f3e9'][$key])) }}"></label>
