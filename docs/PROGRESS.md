@@ -1,2 +1,2 @@
-# Milestone 06
-Added single-administrator password-hash login, session regeneration, login throttling, protected admin routes, count dashboard, catalog creation, variant inventory updates with stale-stock check, order list and controlled status transitions including transactional cancellation restock. Admin disabled until ADMIN_PASSWORD_HASH is configured. Multi-user RBAC, product/collection editing, media CMS, wishlist, audit log, runtime tests and deployment pending. Checkout remains disabled by default.
+# Milestone 07
+Added database-backed hero content, homepage SEO metadata, contact email and WhatsApp, section visibility, validated raster image uploads and catalog edit forms. Images use Laravel public disk; storage link and migration required. Collection images stored but not yet wired into concept homepage arches. No standalone media library, video uploads, ordering, typography settings, wishlist or automated tests yet. No runtime verification or deployment.
