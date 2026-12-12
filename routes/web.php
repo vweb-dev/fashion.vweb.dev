@@ -28,3 +28,10 @@ Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireA
 
 Route::get('/bundles',[\App\Http\Controllers\BundleController::class,'showcase'])->name('shop.bundles');
 Route::patch('/admin/bundles/{id}/publish',[\App\Http\Controllers\BundleController::class,'publish'])->middleware(\App\Http\Middleware\RequireAdmin::class)->whereNumber('id')->name('admin.bundles.publish');
+
+if(config('shop.checkout_enabled') && config('shop.bundle_checkout_enabled')){
+Route::post('/bundles/{id}/checkout',[\App\Http\Controllers\BundleCheckoutController::class,'start'])->whereNumber('id')->name('bundle.checkout.start');
+Route::get('/bundle-checkout',[\App\Http\Controllers\BundleCheckoutController::class,'show'])->name('bundle.checkout.show');
+Route::post('/bundle-checkout',[\App\Http\Controllers\BundleCheckoutController::class,'store'])->middleware('throttle:10,1')->name('bundle.checkout.store');
+Route::delete('/bundle-checkout',[\App\Http\Controllers\BundleCheckoutController::class,'cancel'])->name('bundle.checkout.cancel');
+}

@@ -49,7 +49,7 @@ class BundleController {
  $draft=json_decode($setting->value,true);
  if(!is_array($draft)||empty($draft['published']))continue;
  $variants=\App\Support\BundleAvailability::resolve($draft);
- if($variants)$bundles[]=['draft'=>$draft,'variants'=>$variants];
+ if($variants)$bundles[]=['id'=>$setting->id,'draft'=>$draft,'variants'=>$variants];
  if(count($bundles)>=24)break;
  }
  return view('shop.bundles',compact('bundles'));
