@@ -1,3 +1,3 @@
-# Milestone 04
+# Milestone 05
 
-Added MySQL catalog migration, Eloquent models, published catalog routes, product variant pages and session cart with server-side price and stock checks. Currency defaults to PKR; no products seeded or published. No checkout, stock reservation, wishlist, order or admin implementation yet. Composer/npm installation, migrations, browser tests and deployment remain unverified. Prior editorial motion code remains in repository.
+Added COD checkout, order and order item migrations, server-side total calculation, stock row locking and transactional stock deduction, unique checkout token and session-scoped confirmation. Shipping and tax rules, final price confirmation, duplicate-request friendly recovery, cancellation/restocking, admin, wishlist and tests remain pending. Checkout is disabled by default until explicitly enabled in shop configuration. No deployment or runtime verification.
