@@ -1,6 +1,6 @@
 @props(['settings'=>[]])
 @if(($settings['show_looks']??'1')==='1')<section class="lookbook" id="looks">
-@php($featured=\App\Models\Product::published()->with('collection')->orderBy('id')->limit(8)->get())
+@php($featured=\App\Models\Product::published()->with(['collection','variants'=>fn($q)=>$q->where('active',true)->where('stock','>',0)])->orderBy('id')->limit(8)->get())
 @if($featured->isNotEmpty())
 <p class="eyebrow">03 / Style journal</p><h2>Shop the look.</h2>
 <p>Discover pieces from our published collections.</p>
@@ -22,6 +22,24 @@
 </article>
 @endforeach
 </div>
+@if($featured->filter(fn($p)=>$p->variants->isNotEmpty())->count()>=2)
+<form method="post" action="{{ route('cart.look') }}" style="max-width:680px;margin:2rem auto">
+@csrf
+<h3>Build your complete look</h3><p>Choose at least two different pieces. Prices are calculated by the store.</p>
+@foreach($featured as $product)
+@if($product->variants->isNotEmpty())
+<label style="display:block;margin:.75rem 0">{{ $product->name }}
+<select name="variants[]" disabled data-look-choice style="display:block;width:100%;color:#351b22;background:#fff">
+@foreach($product->variants as $variant)
+<option value="{{ $variant->id }}">{{ $variant->size }} {{ $variant->color }} — {{ config('shop.currency') }} {{ number_format($variant->price_minor/100,2) }}</option>
+@endforeach
+</select></label>
+<label><input type="checkbox" data-look-select> Include {{ $product->name }}</label>
+@endif
+@endforeach
+<button type="submit" class="cta">Add selected look to bag</button>
+</form>
+@endif
 @else
 <p class="eyebrow">03 / Style journal</p><h2>Try the look.</h2><p>Explore six concept silhouettes. Photography and inventory are not yet available.</p><div class="look-layout" data-lookbook><div class="look-stage" data-stage aria-hidden="true"></div><div><p class="eyebrow" data-count>01 / 06</p><h3 data-name>Ceremony</h3><p data-description>Rich wine and antique gold.</p><div class="look-controls"><button type="button" data-prev aria-label="Previous look">←</button><button type="button" data-next aria-label="Next look">→</button></div><p role="status" data-announcement class="sr-only"></p></div></div>
 @endif
