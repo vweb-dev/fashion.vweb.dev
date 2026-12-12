@@ -7,7 +7,8 @@ class CartController {
  $cart=$request->session()->get('cart',[]);
  $variants=ProductVariant::with('product')->whereIn('id',array_keys($cart))->where('active',true)->whereHas('product',fn($q)=>$q->published())->get();
  $lines=$variants->map(fn($v)=>['variant'=>$v,'quantity'=>(int)$cart[$v->id],'subtotal'=>$v->price_minor*(int)$cart[$v->id]]);
- return view('shop.cart',['lines'=>$lines,'total'=>$lines->sum('subtotal'),'unavailable'=>count($cart)-$lines->count()]);
+ $discount=\App\Support\LookDiscount::calculate($variants,$cart);
+ return view('shop.cart',['lines'=>$lines,'discount'=>$discount,'total'=>$lines->sum('subtotal'),'unavailable'=>count($cart)-$lines->count()]);
  }
  public function add(Request $request){
  $data=$request->validate(['variant_id'=>'required|integer|min:1','quantity'=>'required|integer|min:1|max:20']);
