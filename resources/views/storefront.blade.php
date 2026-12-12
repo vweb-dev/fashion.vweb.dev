@@ -9,14 +9,24 @@ if (file_exists(public_path('build/manifest.json'))) {
 @if(!empty($settings['hero_image']))
 <meta property="og:image" content="{{ asset('storage/'.$settings['hero_image']) }}">
 @endif
-</head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/">VWD <span>FASHION</span></a><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#looks">Looks</a><a href="#rack">Rack</a><a href="#atelier">Atelier</a><a href="{{ route('shop.index') }}">Shop</a><a href="{{ route('cart.index') }}">Bag</a></nav></header><main id="main"><section class="hero"><div class="hero-copy"><p class="eyebrow">The textile atelier · Concept edition</p><h1>{{ $settings['hero_title']??'The art of draping.' }}</h1><p>{{ $settings['hero_description']??'Timeless silhouettes. Rich textures. A new expression of heritage.' }}</p><a class="cta" href="#collections">Explore collections <span aria-hidden="true">↗</span></a></div>
+<link rel="stylesheet" href="{{ asset('css/premium.css') }}"><script defer src="{{ asset('js/premium.js') }}"></script></head><body><a class="skip" href="#main">Skip to content</a><header><a class="brand" href="/">VWD <span>FASHION</span></a><nav aria-label="Main navigation"><a href="#collections">Collections</a><a href="#looks">Looks</a><a href="#rack">Rack</a><a href="#atelier">Atelier</a><a href="{{ route('shop.index') }}">Shop</a><a href="{{ route('cart.index') }}">Bag</a></nav></header><main id="main"><section class="hero"><div class="hero-copy"><p class="eyebrow">The textile atelier · Concept edition</p><h1>{{ $settings['hero_title']??'The art of draping.' }}</h1><p>{{ $settings['hero_description']??'Timeless silhouettes. Rich textures. A new expression of heritage.' }}</p><a class="cta" href="#collections">Explore collections <span aria-hidden="true">↗</span></a><a class="cta secondary" href="{{ route('shop.index') }}">Browse the rack</a></div>
 @if(!empty($settings['hero_image']))<img class="hero-image" src="{{ asset('storage/'.$settings['hero_image']) }}" alt="" fetchpriority="high">
 @else
 <div class="silk" aria-hidden="true"></div>
 @endif
-</section><section id="collections" class="collections"><p class="eyebrow">01 / The collection</p><h2>Six expressions of elegance.</h2><div class="grid">
-@foreach(['Ceremony','Heritage','Everyday','Evening','Festive','Bridal'] as $index => $mood)<article><div class="arch tone-{{ $index }}" aria-hidden="true"></div><h3>{{ $mood }}</h3><p>Concept collection</p></article>
+</section><div class="brand-strip" aria-label="Collection themes"><span>Heritage textiles</span><span>Contemporary silhouettes</span><span>Editorial collections</span></div><section id="collections" class="collections"><p class="eyebrow">01 / The collection</p><h2>Six expressions of elegance.</h2><div class="grid">
+@php($collections=\App\Models\Collection::where('active',true)->orderBy('id')->limit(6)->get())
+@forelse($collections as $index=>$collection)
+<article><a href="{{ route('shop.index',['collection'=>$collection->slug]) }}"><div class="arch tone-{{ $index }}">
+@if($collection->image_path)
+<img src="{{ asset('storage/'.$collection->image_path) }}" alt="" loading="lazy" decoding="async">
+@endif
+</div><h3>{{ $collection->name }}</h3><p>Explore collection</p></a></article>
+@empty
+@foreach(['Ceremony','Heritage','Everyday','Evening','Festive','Bridal'] as $index=>$mood)
+<article><div class="arch tone-{{ $index }}" aria-hidden="true"></div><h3>{{ $mood }}</h3><p>Concept collection</p></article>
 @endforeach
+@endforelse
 </div></section>
 @if(($settings['show_looks']??'1')==='1'||($settings['show_rack']??'1')==='1')<x-lookbook :settings="$settings"/>
 @endif

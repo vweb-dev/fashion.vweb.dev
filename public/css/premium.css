@@ -1,0 +1,17 @@
+/* Original VWD luxury art direction; progressive enhancement */
+:root{--wine:#431b29;--gold:#b68a48;--paper:#f8f3e9}
+body{font-family:system-ui,sans-serif}h1,h2,h3{letter-spacing:-.035em}
+body:has(.hero)>header{position:relative;z-index:10;background:var(--paper);padding:1.15rem 5%;border-bottom:1px solid #b68a4833}
+.hero{position:relative;isolation:isolate;min-height: min(850px,82svh);display:flex;align-items:center}
+.hero-copy{position:relative;z-index:2;width:min(680px,100%);padding:clamp(2rem,7vw,7rem)}
+.hero-image,.hero .silk{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;border-radius:0;z-index:-2}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#251019f5 0%,#351522b8 45%,#35152215 100%);z-index:-1}
+.hero h1{font-size:clamp(3rem,7.5vw,7rem);max-width:10ch}.hero .cta{background:#e5c58b;color:#351b22;border-radius:2px}.hero .cta.secondary{background:transparent;color:#fff;margin-left:.6rem}
+.brand-strip{background:#351b22;color:#e5c58b;display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:.6rem 2rem;padding:.8rem 5%;font-size:.7rem;text-transform:uppercase;letter-spacing:.16em}
+.collections .grid article{min-width:0;text-align:center}.collections .arch{overflow:hidden;position:relative;border:3px double #b68a48;box-shadow:0 8px 24px #351b2214;transition:transform .35s,box-shadow .35s}.collections .arch img{width:100%;height:100%;object-fit:cover;display:block}.collections article a{text-decoration:none;display:block}.collections article:hover .arch{transform:translateY(-6px);box-shadow:0 12px 30px #351b2233}
+.rack-grid{border-top:8px solid #b6a18a;border-radius:4px;background:linear-gradient(180deg,#e9ddcc55,transparent);padding:1.5rem 1rem}.rack-item{position:relative;padding-top:2.2rem}.rack-item:before{content:"";position:absolute;top:0;left:calc(50% - 8px);width:16px;height:20px;border:2px solid #756858;border-bottom:0;border-radius:50% 50% 0 0}.rack-item:after{content:"";position:absolute;top:18px;left:12%;width:76%;height:20px;background:#a87945;clip-path:polygon(50% 0,100% 90%,96% 100%,50% 25%,4% 100%,0 90%)}.fabric{clip-path:polygon(12% 0,88% 0,100% 100%,0 100%);box-shadow:inset 12px 0 25px #0003,inset -12px 0 25px #0003}
+.look-stage{position:relative;overflow:hidden;min-height:0;aspect-ratio:4/5;box-shadow:0 24px 60px #0003;border:3px double #b68a48}.look-stage img{width:100%;height:100%;object-fit:cover;display:block}
+.silk-fan{align-items:center;isolation:isolate}.fan-card{border:1px solid #b68a48;border-radius:5px;transform:rotate(var(--tilt)) translateY(calc(var(--depth,0)*1px));overflow:hidden}.fan-card:hover{z-index:2}.film-frame:has(video){padding:0;display:block}.film-frame video{height:100%}
+.reel-track{padding-inline: max(1rem,calc((100% - 300px)/2));perspective:900px}.reel-track article{transition:transform .3s,opacity .3s;transform:scale(.91);opacity:.75}.reel-track article.is-current,.reel-track article:focus-within{transform:scale(1);opacity:1}
+@media(max-width:800px){.hero{min-height:72svh}.hero:after{background:linear-gradient(90deg,#251019ed,#35152270)}.hero .cta.secondary{margin:.6rem 0 0}.hero-copy{padding:2rem}.brand-strip{font-size:.6rem}.rack-grid{padding-inline:.4rem}body:has(.hero)>header nav{overflow-x:auto;max-width:100%;white-space:nowrap;padding-bottom:.3rem}}
+@media(prefers-reduced-motion:reduce){.collections .arch,.reel-track article,.fan-card{transition:none;transform:none}.reel-track article{opacity:1}.collections article:hover .arch{transform:none}}

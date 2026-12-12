@@ -1,2 +1,2 @@
-# Milestone 12
-Added dynamic XML sitemap, robots sitemap discovery, canonical and social metadata, product JSON-LD, private-page noindex, and sitemap regression coverage. Product offers omitted while checkout disabled. Product-specific editable SEO fields and redirects remain pending. New CI verification pending.
+# Milestone 13
+Previous SEO CI run 48944687344 passed. Added full-bleed hero, dual CTA, luxury typography and arch styling, dynamic published collection images and catalog links, CSS hanger rack, centered reel emphasis and single-video playback. No actual fashion photographs or 3D models supplied. New CI and browser visual QA pending.
