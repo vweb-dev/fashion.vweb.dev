@@ -17,3 +17,5 @@ Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireA
 Route::prefix('admin')->name('admin.')->middleware(\App\Http\Middleware\RequireAdmin::class)->group(function(){ $c=\App\Http\Controllers\MediaController::class;Route::get('/media',[$c,'index'])->name('media');Route::post('/media',[$c,'store'])->name('media.store');Route::patch('/media/{asset}',[$c,'update'])->name('media.update');});
 
 Route::get('/wishlist',[\App\Http\Controllers\WishlistController::class,'index'])->name('wishlist.index');Route::post('/wishlist/{product}',[\App\Http\Controllers\WishlistController::class,'toggle'])->name('wishlist.toggle');Route::patch('/cart/{id}',[\App\Http\Controllers\CartController::class,'update'])->whereNumber('id')->name('cart.update');
+
+Route::get('/sitemap.xml',[\App\Http\Controllers\SitemapController::class,'index'])->name('seo.sitemap');Route::get('/robots.txt',[\App\Http\Controllers\SitemapController::class,'robots'])->name('seo.robots');
