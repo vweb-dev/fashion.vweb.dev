@@ -47,3 +47,13 @@ jobs:
       - run: php artisan route:list
       - run: php artisan view:cache
       - run: vendor/bin/phpunit
+      - name: Verify compiled frontend
+        run: |
+          test -s public/build/manifest.json
+          node --input-type=module -e "import fs from 'node:fs'; const m=JSON.parse(fs.readFileSync('public/build/manifest.json')); for(const k of ['resources/css/app.css','resources/js/app.js']) { if(!m[k] || !fs.existsSync('public/build/'+m[k].file)) throw Error('Missing '+k); }"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fashion-frontend-${{ github.sha }}
+          path: public/build/
+          if-no-files-found: error
+          retention-days: 14
