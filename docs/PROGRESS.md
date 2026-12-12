@@ -1,2 +1,2 @@
-# Milestone 07
-Added database-backed hero content, homepage SEO metadata, contact email and WhatsApp, section visibility, validated raster image uploads and catalog edit forms. Images use Laravel public disk; storage link and migration required. Collection images stored but not yet wired into concept homepage arches. No standalone media library, video uploads, ordering, typography settings, wishlist or automated tests yet. No runtime verification or deployment.
+# Milestone 08
+Added GitHub Actions PHP/MySQL/Node verification pipeline, PHPUnit configuration and four feature tests, robots exclusions and deployment checklist. CI results not yet verified. No dependency lockfiles generated in this change. Standalone media library, wishlist, video management, sitemap, visual assets and deployment remain pending.
