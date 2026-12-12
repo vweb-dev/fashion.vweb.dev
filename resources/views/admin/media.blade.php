@@ -1,0 +1,9 @@
+@extends('layouts.admin')
+@section('content')
+<h1>Media library</h1><p>Upload licensed JPEG, PNG, WebP, MP4 or WebM files. Maximum 25 MB, subject to hosting limits. Publish videos to film or reels.</p>
+<section><form method="post" enctype="multipart/form-data" action="{{ route('admin.media.store') }}">@csrf<label>File<input type="file" name="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required></label><label>Title<input name="title" required></label><label>Alternative text<input name="alt"></label><label>Placement<select name="placement"><option>library</option><option>film</option><option>reel</option></select></label><label>Position<input type="number" name="position" value="0" min="0" required></label><label><input type="checkbox" name="active" value="1"> Publish</label><button>Upload</button></form></section>
+@foreach($assets as $a)
+<section><h2>{{ $a->title }}</h2><a href="{{ asset('storage/'.$a->path) }}" target="_blank" rel="noopener">Preview {{ $a->kind }}</a><form method="post" action="{{ route('admin.media.update',$a) }}">@csrf @method('PATCH')<label>Title<input name="title" value="{{ $a->title }}" required></label><label>Alternative text<input name="alt" value="{{ $a->alt }}"></label><label>Placement<select name="placement">@foreach(['library','film','reel'] as $place)<option @selected($a->placement===$place)>{{ $place }}</option>@endforeach</select></label><label>Position<input type="number" name="position" value="{{ $a->position }}" min="0" required></label><label><input type="checkbox" name="active" value="1" @checked($a->active)> Published</label><button>Save</button></form></section>
+@endforeach
+{{ $assets->links() }}
+@endsection
