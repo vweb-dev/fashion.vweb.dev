@@ -79,4 +79,25 @@ class CommerceRegressionTest extends TestCase {
  $this->from('/test-checkout')->post('/test-checkout',$data)->assertSessionHasErrors('token');
  $this->assertSame(1,Order::count());$this->assertEquals(1,$a->fresh()->stock);
  }
+
+ public function test_cancellation_restores_stock_only_once():void {
+ [$a,$b]=$this->items();$this->regularCheckoutRoutes();
+ $this->withSession(['cart'=>[$a->id=>1,$b->id=>2]])->get('/test-checkout')->assertOk();
+ $this->post('/test-checkout',$this->buyer(session('checkout_token')))->assertRedirect('/test-order-success');
+ $order=Order::firstOrFail();
+ $this->assertEquals(1,$a->fresh()->stock);$this->assertEquals(0,$b->fresh()->stock);
+ $hash=password_hash('isolated-test-password',PASSWORD_DEFAULT);config(['admin.password_hash'=>$hash]);
+ $this->withSession(['admin_auth'=>hash('sha256',$hash)])->from('/admin/orders')->patch(route('admin.status',$order),['status'=>'cancelled'])->assertRedirect('/admin/orders')->assertSessionHasNoErrors();
+ $this->assertSame('cancelled',$order->fresh()->status);$this->assertEquals(2,$a->fresh()->stock);$this->assertEquals(2,$b->fresh()->stock);
+ $this->from('/admin/orders')->patch(route('admin.status',$order),['status'=>'cancelled'])->assertSessionHasErrors('status');
+ $this->assertEquals(2,$a->fresh()->stock);$this->assertEquals(2,$b->fresh()->stock);
+ }
+ public function test_invalid_order_transition_preserves_stock():void {
+ [$a,$b]=$this->items();$this->regularCheckoutRoutes();
+ $this->withSession(['cart'=>[$a->id=>1]])->get('/test-checkout')->assertOk();
+ $this->post('/test-checkout',$this->buyer(session('checkout_token')))->assertRedirect('/test-order-success');
+ $order=Order::firstOrFail();$hash=password_hash('isolated-test-password',PASSWORD_DEFAULT);config(['admin.password_hash'=>$hash]);
+ $this->withSession(['admin_auth'=>hash('sha256',$hash)])->from('/admin/orders')->patch(route('admin.status',$order),['status'=>'delivered'])->assertSessionHasErrors('status');
+ $this->assertSame('pending',$order->fresh()->status);$this->assertEquals(1,$a->fresh()->stock);
+ }
 }
