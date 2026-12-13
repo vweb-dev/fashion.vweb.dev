@@ -40,8 +40,12 @@ jobs:
           node-version: '22'
       - run: composer validate --no-check-publish
       - run: composer install --no-interaction --prefer-dist
+      - name: Audit PHP dependencies
+        run: composer audit --locked --no-interaction
       - run: cp .env.example .env && php artisan key:generate
       - run: npm install --no-audit --no-fund
+      - name: Audit JavaScript dependencies
+        run: npm audit --audit-level=high
       - run: npm run build
       - run: php artisan migrate --force
       - run: php artisan route:list
@@ -51,6 +55,19 @@ jobs:
         run: |
           test -s public/build/manifest.json
           node --input-type=module -e "import fs from 'node:fs'; const m=JSON.parse(fs.readFileSync('public/build/manifest.json')); for(const k of ['resources/css/app.css','resources/js/app.js']) { if(!m[k] || !fs.existsSync('public/build/'+m[k].file)) throw Error('Missing '+k); }"
+      - name: Record resolved dependency versions
+        run: |
+          mkdir -p release-metadata
+          cp composer.lock package-lock.json release-metadata/
+          git rev-parse HEAD > release-metadata/commit.txt
+          php -v > release-metadata/php-version.txt
+          node -v > release-metadata/node-version.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fashion-release-metadata-${{ github.sha }}
+          path: release-metadata/
+          if-no-files-found: error
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: fashion-frontend-${{ github.sha }}
