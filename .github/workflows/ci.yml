@@ -43,7 +43,13 @@ jobs:
       - name: Audit PHP dependencies
         run: composer audit --locked --no-interaction
       - run: cp .env.example .env && php artisan key:generate
-      - run: npm install --no-audit --no-fund
+      - name: Install frontend dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci --no-audit --no-fund
+          else
+            npm install --no-audit --no-fund
+          fi
       - name: Audit JavaScript dependencies
         run: npm audit --audit-level=high
       - run: npm run build
